@@ -334,8 +334,9 @@ def _encode_segment(plan, a, b, path, part=1, parts=1):
 def default_workers():
     """Parallel render processes: CPUs we may actually use, capped by memory (~1 GB each) and at 6.
     Containers often report the host's CPU count, so prefer the affinity mask and cgroup limits.
-    Some sandboxes hide /sys/fs/cgroup; with no readable limit, assume a small box (2 CPUs, 4 GB)
-    rather than the host's size, which would start too many encoders for the real limits."""
+    Some sandboxes hide /sys/fs/cgroup; with no readable CPU limit, use one worker: the host's size
+    would start too many encoders for the real limits, and on a 2-CPU box one worker (its encoder
+    already uses 2 threads) measured faster than two and fits in 1 GB."""
     try:
         n = len(os.sched_getaffinity(0))
     except Exception:
@@ -345,7 +346,7 @@ def default_workers():
         if q != "max":
             n = min(n, max(1, int(int(q) / int(per))))
     except Exception:
-        n = min(n, 2)
+        n = 1
     mem = None
     for f in ("/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/memory/memory.limit_in_bytes"):
         try:
