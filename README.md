@@ -25,6 +25,8 @@ python3 scripts/setup.py --lang en,ko
 python3 scripts/setup.py --check
 ```
 
+In a Docker image with pinned Python packages, use `setup.py --lang en,ko --no-pip`: it installs only the assets and fails on a missing package instead of pip-installing it.
+
 ## Use
 
 Ask your agent, for example:

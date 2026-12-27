@@ -40,6 +40,6 @@
   },
   "fonts": [
     "${MIRROR}/fonts/{name}",
-    "https://raw.githubusercontent.com/google/fonts/main/ofl/{path}"
+    "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/{path}"
   ]
 }

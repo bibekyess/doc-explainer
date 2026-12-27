@@ -69,7 +69,7 @@ Setup tries the sources in `scripts/sources.json` in priority order (curl first,
    python3 scripts/build.py storyboard.json --out OUT --format portrait
    ```
    It renders faster than real time on 2 cores, and prints a progress line per scene and at least every 30 s while rendering frames. The outputs are `NAME.mp4`, `NAME.srt`, `NAME_thumbnail.png`, and `NAME_chapters.txt` (YouTube chapter timestamps) when the storyboard has `chapter` scenes. Portrait files get the `_vertical` suffix.
-7. **Spot-check** 2–3 frames of the final MP4 (`ffmpeg -ss T -i NAME.mp4 -frames:v 1 f.png`), especially mid-step in walkthroughs, then deliver.
+7. **Spot-check** 2–3 frames of the final MP4 (`ffmpeg -ss T -i NAME.mp4 -frames:v 1 f.png`), especially mid-step in walkthroughs, then deliver. `OUT` also holds the contact sheets and target images, so keep it out of any folder your environment shares as deliverables: render into a work folder and copy the `.mp4` (plus the `.srt`, thumbnail or chapters if the user wants them) to where deliverables go.
 
 ## Writing rules
 

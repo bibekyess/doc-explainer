@@ -170,7 +170,7 @@ class Plan:
         voice = sb.get("voice", {"engine": "auto"})
         if sb.get("pronounce"):   # {"SamuGen": "사무젠"}: how the voice says words; captions unchanged
             voice = {**voice, "pronounce": sb["pronounce"]}
-        cache = os.path.join(out, ".cache_audio")
+        cache = os.path.join(A.CACHE, "audio")   # not in `out`: that folder may be exported as deliverables
         mode = sb.get("sfx", "pops")
         sfx_kinds = {"all": {"pop", "tick", "scribble"}, "none": set(), False: set(),
                      True: {"pop"}, "pops": {"pop"}}.get(mode, {"pop"})

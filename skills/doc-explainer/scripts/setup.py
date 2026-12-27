@@ -167,7 +167,8 @@ def pip_install(*pkgs):
         subprocess.run(cmd + ["--break-system-packages"], check=True)
 
 
-def py_deps():
+def py_deps(install=True):
+    """Missing Python packages: pip-installed, or with install=False only reported (returns False)."""
     missing = []
     for mod, pkg in [("numpy", "numpy"), ("cv2", "opencv-python-headless"), ("PIL", "pillow"),
                      ("cairocffi", "cairocffi"), ("cairosvg", "cairosvg"), ("soundfile", "soundfile"),
@@ -178,9 +179,13 @@ def py_deps():
                 missing.append(pkg)   # 2.x removed the espeak-ng frontend that Piper/Mimic3 voices need
         except Exception:
             missing.append(pkg)
+    if missing and not install:
+        log("PROBLEM: missing Python packages (--no-pip):", *missing)
+        return False
     if missing:
         log("pip install", *missing)
         pip_install(*missing)
+    return True
 
 
 def node_deps():
@@ -420,6 +425,8 @@ if __name__ == "__main__":
     ap.add_argument("--all-voices", action="store_true", help="also install the Piper/Mimic3 fallback voices")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--make-mirror", metavar="DIR")
+    ap.add_argument("--no-pip", action="store_true",
+                    help="never pip-install: fail on missing Python packages (image builds with pinned deps)")
     a = ap.parse_args()
     langs = [l.strip() for l in a.lang.split(",") if l.strip()]
     if a.check:
@@ -432,11 +439,13 @@ if __name__ == "__main__":
     os.makedirs(ASSETS, exist_ok=True)
     if MIRROR:
         log("using mirror first:", MIRROR)
-    py_deps(); node_deps(); fonts(); voices(langs, a.all_voices)
-    if "ko" in langs and not shutil.which("edge-tts"):
+    if not py_deps(install=not a.no_pip):
+        sys.exit(1)
+    node_deps(); fonts(); voices(langs, a.all_voices)
+    if "ko" in langs and not a.no_pip and not shutil.which("edge-tts"):
         try:
             pip_install("edge-tts")
         except Exception:
             pass
     summary()
-    check(langs)
+    sys.exit(0 if check(langs) else 1)
