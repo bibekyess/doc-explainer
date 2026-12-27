@@ -168,6 +168,8 @@ class Plan:
         self.cast = cast
         self.cast_order = list(cast.keys())
         voice = sb.get("voice", {"engine": "auto"})
+        if sb.get("pronounce"):   # {"SamuGen": "사무젠"}: how the voice says words; captions unchanged
+            voice = {**voice, "pronounce": sb["pronounce"]}
         cache = os.path.join(out, ".cache_audio")
         mode = sb.get("sfx", "pops")
         sfx_kinds = {"all": {"pop", "tick", "scribble"}, "none": set(), False: set(),

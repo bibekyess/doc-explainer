@@ -85,6 +85,7 @@ Setup tries the sources in `scripts/sources.json` in priority order (curl first,
 ## Voices, music and sound
 
 - Default `"voice": {"engine": "auto"}` is **offline only**: the **Supertonic 3** voice (natural English and Korean, 10 voices: `"speaker": "F1"`–`"F5"`, `"M1"`–`"M5"`), or the Piper/Mimic3 fallback. It never sends text anywhere, and it keeps one engine for the whole video: if that engine fails later, the build stops instead of switching voices. The log prints which engine was used.
+- Korean narration can use digits, dates, units and acronyms as written (`3개`, `2026년`, `16GB`, `API`): for the offline voices they are spelled out in Hangul before speaking, and captions keep the original. Product names and other words the voice can't guess go in the storyboard's `"pronounce"` dictionary (`{"SamuGen": "사무젠"}`).
 - Cloud voices (`elevenlabs`, `openai`, `google`) and `edge` send the narration text to that provider, so use one only when the user asks for it, by naming it (`"engine": "openai"`), never just because an API key is set. Don't use them for confidential documents unless the user agrees. Their own recordings also work (`"engine": "file"` plus a per-scene `audio`). See `references/voices.md`.
 - `"music": "auto"` generates a soft lo-fi bed in code (no licence issues) and ducks it under the voice automatically. You can also pass a path to your own track, or `"none"`. The final mix is loudness-normalised to -16 LUFS.
 - Sound effects: `"sfx": "pops"` (default) plays only a soft pop when icons and step numbers appear. Use `"none"` for silence.

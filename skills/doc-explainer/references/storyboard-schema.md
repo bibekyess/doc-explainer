@@ -11,6 +11,7 @@ One JSON file describes the whole video. Each scene has a **template**, its **co
 | `theme` | `"auto"` | the design: one of the themes below, or `"auto"` (picks by topic keywords in the title and narration, and avoids the last 2 themes used on this machine). The pick is remembered per title, so checks and re-renders keep the same design; set a theme name to change it. `--theme` overrides it. |
 | `format` | `"landscape"` | `"landscape"` 1920×1080 (YouTube) or `"portrait"` 1080×1920 (Shorts/Reels). `--format` overrides it. |
 | `voice` | `{"engine":"auto"}` | see **Voices** below and `references/voices.md` |
+| `pronounce` | — | how the voice says words it gets wrong: `{"SamuGen": "사무젠", "Qwen": "큐웬"}` (whole words; captions keep the original). Any language and engine. |
 | `music` | `"auto"` | `"auto"` = generated lo-fi bed (free, no licence), `"none"`, or a path to your own audio file (relative to the storyboard) |
 | `music_mood` | `"warm"` | `"warm"`, `"calm"` or `"bright"` |
 | `sfx` | `"pops"` | `"pops"` = a soft pop when icons appear (default), `"none"` = no sound effects, `"all"` = also pencil-scribble and tick sounds (not recommended; it competes with the voice) |
@@ -135,7 +136,7 @@ Each step's narration is voiced separately, so the zoom and the mark land exactl
 ```json
 "voice": {"engine": "auto", "speaker": "F1", "speed": 1.0}
 ```
-`speaker` is F1–F5 or M1–M5 (Supertonic). A scene can add its own `"voice": {...}`, which is merged on top. **Full guide, quality ranking, cloud engines and install troubleshooting: `references/voices.md`.**
+`speaker` is F1–F5 or M1–M5 (Supertonic). A scene can add its own `"voice": {...}`, which is merged on top. In Korean, the offline voices get numbers, dates, units and acronyms spelled out in Hangul (`3개` → 세 개, `16GB` → 십육 기가바이트, `API` → 에이피아이); captions keep the original text. `"normalize": false` in `voice` turns that off. **Full guide, quality ranking, cloud engines and install troubleshooting: `references/voices.md`.**
 
 ## Writing a good storyboard
 

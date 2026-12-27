@@ -47,6 +47,10 @@ Typical sandbox allowlists seen so far:
 
 Without a mirror, the English fallback voice still installs in sandboxes that block releases. setup.py downloads the raw Piper `amy` model from a GitHub code repo (pinned by sha256; its weights were verified identical to the official model) and repacks it for sherpa-onnx. There is no such fallback for Supertonic or the Korean voice, so use a mirror.
 
+## Korean pronunciation
+
+For `lang: "ko"` with an offline engine (`supertonic`, `sherpa`), `scripts/ko_norm.py` rewrites the spoken text before synthesis; captions keep the original. It reads numbers in Sino-Korean, or native Korean before counters such as 개, 명, 시, 살, 번째 (`25명` → 스물다섯 명, `1번째` → 첫 번째). It also handles digit commas, decimals, ranges (`3~5일`), dates (`2026-06-01`, 유월, 시월), clock times, units (`%`, `GB`, `km/h` → 시속), currency signs, and Latin acronyms read letter by letter (`API` → 에이피아이). A short list of common English words also gets Korean spellings (`Docker` → 도커). Other English words are left to the voice. Add names to the storyboard's `"pronounce"` dictionary, which applies to every engine and language. Turn the rewriting off with `"voice": {"normalize": false}`. Cloud voices read numbers well on their own, so it is not applied to them.
+
 ## Facts that save debugging time
 
 - Keep **`sherpa-onnx<2`**. Version 2.x removed the espeak-ng frontend, so Piper/Mimic3 voices fail ("no frontend"). Supertonic works on 1.13.

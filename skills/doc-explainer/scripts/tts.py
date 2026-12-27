@@ -33,6 +33,19 @@ ELEVEN_DEFAULT = {"model": "eleven_multilingual_v2", "name": "21m00Tcm4TlvDq8ikW
 GOOGLE_DEFAULT = {"en": "en-US-Neural2-F", "ko": "ko-KR-Neural2-A"}
 
 
+OFFLINE = ("supertonic", "sherpa", "none")
+
+
+def spoken(text, lang, eng, voice):
+    """What the voice reads: the storyboard's "pronounce" words, then (Korean, offline voices) numbers,
+    units and Latin acronyms spelled out in Hangul. Captions keep the original text."""
+    import ko_norm
+    text = ko_norm.apply_lexicon(str(text), voice.get("pronounce"))
+    if lang == "ko" and eng in OFFLINE and voice.get("normalize", True):
+        text = ko_norm.normalize(text)
+    return text
+
+
 def clean(text):
     text = re.sub(r"[*_#`~>\[\]]", "", str(text))
     return re.sub(r"\s+", " ", text).strip()
@@ -232,6 +245,8 @@ def synth(text, lang, voice, cache_dir, audio_path=None):
             print(f"[tts] voice engine: {e} ({lang}), used for the whole video", flush=True)
             return out
         raise RuntimeError(f"no offline voice engine worked for '{lang}' (run scripts/setup.py): {last}")
+    if eng != "file":
+        text = spoken(text, lang, eng, voice)
     text = clean(text)
     if not text and eng != "file":
         return np.zeros(0, np.float32), 0.0
