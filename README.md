@@ -8,7 +8,15 @@ An agent skill that turns a topic, PDF or slide deck into a narrated, hand-drawn
 
 ## Install
 
-Copy `skills/doc-explainer/` into your agent's skills folder (Claude Code: `~/.claude/skills/`), or build a single file with `tools/package.sh` and upload `dist/doc-explainer.skill`.
+With the [skills CLI](https://github.com/vercel-labs/skills) (Node 22.20+), for Claude Code, Codex, Pi, Cursor and other agents:
+
+```bash
+npx skills add bibekyess/doc-explainer                    # interactive: pick agents and scope
+npx skills add bibekyess/doc-explainer -g -a claude-code -y   # user-wide, for one agent
+npx skills add bibekyess/doc-explainer@v0.2.0 -g -a pi --copy -y   # pinned, real files (Docker builds)
+```
+
+Or copy `skills/doc-explainer/` into your agent's skills folder (Claude Code: `~/.claude/skills/`), or build a single file with `tools/package.sh` and upload `dist/doc-explainer.skill`.
 
 The first time it runs, the agent installs the assets (about 220 MB; needs `python3`, `ffmpeg`, `node`, `npm`):
 
