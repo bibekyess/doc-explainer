@@ -8,7 +8,7 @@ One JSON file describes the whole video. Each scene has a **template**, its **co
 |---|---|---|
 | `title` | — | used for the output file name |
 | `lang` | `"en"` | `"en"` or `"ko"` (sets fonts, the default voice and UI words) |
-| `theme` | `"auto"` | the design: one of the themes below, or `"auto"` (picks by topic keywords in the title and narration, and avoids the last 2 themes used on this machine). `--theme` overrides it. |
+| `theme` | `"auto"` | the design: one of the themes below, or `"auto"` (picks by topic keywords in the title and narration, and avoids the last 2 themes used on this machine). The pick is remembered per title, so checks and re-renders keep the same design; set a theme name to change it. `--theme` overrides it. |
 | `format` | `"landscape"` | `"landscape"` 1920×1080 (YouTube) or `"portrait"` 1080×1920 (Shorts/Reels). `--format` overrides it. |
 | `voice` | `{"engine":"auto"}` | see **Voices** below and `references/voices.md` |
 | `music` | `"auto"` | `"auto"` = generated lo-fi bed (free, no licence), `"none"`, or a path to your own audio file |

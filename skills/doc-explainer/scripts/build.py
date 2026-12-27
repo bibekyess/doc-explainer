@@ -364,6 +364,25 @@ def write_chapters(plan, path):
     return True
 
 
+def load_theme_history(path):
+    """{"recent": [theme, ...], "pinned": {title: theme}}; older files held only the recent list."""
+    try:
+        h = json.load(open(path))
+    except Exception:
+        h = {}
+    if isinstance(h, list):
+        h = {"recent": h}
+    h.setdefault("recent", []); h.setdefault("pinned", {})
+    return h
+
+
+def save_theme_history(path, h):
+    try:
+        json.dump(h, open(path, "w"), ensure_ascii=False)
+    except OSError as ex:
+        print("warning: could not save theme history:", ex)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("storyboard")
@@ -386,14 +405,18 @@ def main():
     fmt = a.format or sb.get("format", "landscape")
     import themes as TH
     hist_path = os.path.join(A.ASSETS, "theme_history.json")
-    try:
-        recent = json.load(open(hist_path))
-    except Exception:
-        recent = []
+    hist = load_theme_history(hist_path)
     theme = a.theme or sb.get("theme", "auto")
     if theme == "auto":
-        text = " ".join(str(s.get("narration", "")) for s in sb["scenes"])
-        theme = TH.pick(sb.get("title", ""), text, recent)
+        # Pinned per title: --check, re-renders after a typo fix and --scenes subsets all get the same design.
+        title = sb.get("title", "")
+        theme = hist["pinned"].get(title)
+        if theme not in TH.THEMES:
+            text = " ".join(str(s.get("narration", "")) for s in sb["scenes"])
+            theme = TH.pick(title, text, hist["recent"])
+            hist["pinned"][title] = theme
+            save_theme_history(hist_path, hist)
+        print(f'theme "auto" -> {theme} for this title (set "theme" in the storyboard to change it)')
     A.set_theme(theme)
     sb.setdefault("music_mood", A.THEME.get("music", "warm"))
     print(f"theme: {theme}  ({A.THEME['desc']})")
@@ -413,8 +436,8 @@ def main():
     mp4 = os.path.join(a.out, f"{name}{suffix}{'_draft' if a.draft else ''}.mp4")
     render_video(plan, mp4, a.workers)
     if not a.draft:
-        recent = [t for t in recent if t != theme] + [theme]
-        json.dump(recent[-6:], open(hist_path, "w"))
+        hist["recent"] = ([t for t in hist["recent"] if t != theme] + [theme])[-6:]
+        save_theme_history(hist_path, hist)
     write_srt(plan, os.path.join(a.out, f"{name}{suffix}.srt"))
     if not a.draft:
         write_chapters(plan, os.path.join(a.out, f"{name}{suffix}_chapters.txt"))

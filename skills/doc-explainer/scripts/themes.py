@@ -1,7 +1,8 @@
 """Design themes. A theme sets the background, ink, palette, fonts, highlight style,
 character colours and music mood, so different videos look different.
 
-storyboard: "theme": "<name>" or "auto" (default; picks by topic and avoids the last 2 used).
+storyboard: "theme": "<name>" or "auto" (default; picks by topic and avoids the last 2 used;
+build.py remembers the pick per storyboard title, so re-renders keep the same design).
 """
 import re
 
