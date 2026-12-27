@@ -19,9 +19,15 @@ T = {  # UI words per language
 
 class TCtx:
     def __init__(self, W, H, rs, lang, lead, narr, env, cast_order, beats=None, intro=None,
-                step_beats=None, source=None, base_dir=None):
+                step_beats=None, source=None, base_dir=None, caption_top=None):
         self.W, self.H, self.rs, self.lang = W, H, rs, lang
         self.portrait = H > W
+        # Portrait busts stand on the bottom edge, right where captions go. With captions on, they
+        # stand on `floor` (just above the tallest caption box) instead and shrink by half the rise,
+        # so their heads move up by `lift`; templates move what points at a head up by `lift` too.
+        top = caption_top if caption_top is not None else H
+        self.floor = top - 16 if self.portrait and top < H else H
+        self.lift = (H - self.floor) / 2
         self.lead, self.narr, self.env = lead, narr, env
         self.cast_order = cast_order
         # narration beats (walkthrough-style scenes): (t0, t1) windows in scene time
@@ -48,6 +54,8 @@ def _pick(v, cid):
 
 def _peep(c, cid, x, y, h, pose, mood, flip=False, talk=True, t0=0.1, **kw):
     pose, mood = _pick(pose, cid), _pick(mood, cid)
+    if c.portrait and y >= c.H:   # a bust on the bottom edge: keep it clear of the captions
+        y, h = c.floor, h - (c.H - c.floor) / 2
     return E.Peep(cid, x, y, h, pose=pose or "explain", mood=mood or "calm", flip=flip,
                   talk=c.talk if talk else (), env=c.env if talk else None, rs=c.rs, t0=t0, **kw)
 
@@ -189,20 +197,20 @@ def t_dialogue(s, c):
     else:
         pos = {left: (290 if right else 540, 1920, 680, False)}
         if right: pos[right] = (790, 1920, 680, True)
-        tip = (pos[sp][0] + (30 if sp == left else -30), 1370)
+        tip = (pos[sp][0] + (30 if sp == left else -30), 1370 - c.lift)
         react = bool(s.get("reaction") and lst)
         bw = 730 if react else 980
         bx = 50 if (sp == left or not react) else 1030 - bw
-        by, bh = 330, 840
+        by, bh = 330, 840 - c.lift
         tail_x = min(max(tip[0] - 40, bx + 120), bx + bw - 200)
         keep = "bl" if sp == left else "br"
         if lst:
             lx = pos[lst][0]
             rw, rh = 250, 210
             rx = 1030 - rw if lst == right else 50
-            ry = 1170 - rh
-            rtip = (lx + (-30 if lst == right else 30), 1380)
-        mid = (540, 1250)
+            ry = 1170 - c.lift - rh
+            rtip = (lx + (-30 if lst == right else 30), 1380 - c.lift)
+        mid = (540, 1250 - c.lift)
         size = 76
     for cid in (left, right):
         if not cid:
@@ -252,7 +260,7 @@ def t_idea(s, c):
     else:
         els += _heading(c, s.get("heading"), y=140, highlights=s.get("highlight", ()))
         if pts:
-            els += _items(c, pts, 90, 430, 900, 700, marker=s.get("marker", "arrow"), hl=s.get("highlight", ()))
+            els += _items(c, pts, 90, 430, 900, 700 - c.lift, marker=s.get("marker", "arrow"), hl=s.get("highlight", ()))
         elif s.get("icon"):
             els.append(_icon(c, s["icon"], 540, 720, 360, c.cue(0.15)))
         if s.get("text") and not pts:
@@ -276,7 +284,7 @@ def t_list(s, c):
         else:
             els += _items(c, items, 280, 250, 1400, 680, marker=marker, hl=s.get("highlight", ()))
     else:
-        bottom = 1170 if cid else 1600
+        bottom = 1170 - c.lift if cid else 1600
         els += _items(c, items, 80, 400, 920, bottom - 400, marker=marker, hl=s.get("highlight", ()))
         if cid:
             els.append(_peep(c, cid, 540, 1920, 700, s.get("pose", "explain"), s.get("mood", "happy"), talk=s.get("talk", True)))

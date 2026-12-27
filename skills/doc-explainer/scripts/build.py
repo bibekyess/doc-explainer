@@ -198,9 +198,17 @@ class Plan:
             me = tts.mouth_env(x, E.FPS)
             a = int(lead * E.FPS)
             env[a:a + len(me)] = me[:max(0, len(env) - a)]
+            caps = []
+            if captions and s.get("captions", True):
+                if beat_mode:
+                    caps = self._beat_captions(s, narr_text, step_wins, intro_win)
+                elif narr_text:
+                    caps = caption_times(chunk_caption(narr_text, self.lang), lead, narr, x)
+            # the layout keeps characters clear of the tallest caption box in this scene
+            cap_top = E.caption_top([c[2] for c in caps], self.W, self.H, self.portrait, self.lang)
             ctx = TP.TCtx(self.W, self.H, rs, self.lang, lead, max(narr, 1.0), env, self.cast_order,
                          beats=beat_wins, intro=intro_win, step_beats=step_wins,
-                         source=self.source, base_dir=self.base_dir)
+                         source=self.source, base_dir=self.base_dir, caption_top=cap_top)
             els = tpl(s, ctx)
             cam = ctx.camera if ctx.camera is not None else s.get("camera")
             sc = E.Scene(self.W, self.H, rs, dur, els, camera=cam)
@@ -209,11 +217,7 @@ class Plan:
             sc.targets = ctx.targets
             if step_wins and s.get("template") == "walkthrough":   # contact sheet: one frame per step
                 sc.shots = [off + min(w[0] + 1.6, w[1]) for w in step_wins if w]
-            if captions and s.get("captions", True):
-                if beat_mode:
-                    sc.captions = self._beat_captions(s, narr_text, step_wins, intro_win)
-                elif narr_text:
-                    sc.captions = caption_times(chunk_caption(narr_text, self.lang), lead, narr, x)
+            sc.captions = caps
             self.scenes.append(sc)
             self.starts.append(t)
             progress(f"[plan] scene {i + 1}/{len(sb['scenes'])} ({s.get('template', 'idea')}): {dur:.1f}s")

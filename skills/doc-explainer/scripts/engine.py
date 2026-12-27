@@ -832,13 +832,23 @@ def _cam_keyframe(keys, te, W, H):
     return z, cx, cy, ax, ay
 
 
-def _draw_caption(ctx, sc, text, W, H, portrait, lang):
+def _caption_box(text, W, H, portrait, lang):
+    """Layout of one caption: (text block, size, max_w, top y, box height)."""
     size = 54 if not portrait else 54
     max_w = W * (0.8 if not portrait else 0.86)
     tb = TextBlock(text, lang, size, max_w, align="center", rgb=(250, 250, 250), line_gap=1.1)
-    lines = len(tb.lines)
     bh = tb.h + size * 0.45
     y = H - bh - H * 0.035 if not portrait else 1870 - bh
+    return tb, size, max_w, y, bh
+
+
+def caption_top(texts, W, H, portrait, lang):
+    """Top edge (design units) of the tallest caption box among texts, or H if there are none."""
+    return min([_caption_box(t, W, H, portrait, lang)[3] for t in texts] or [H])
+
+
+def _draw_caption(ctx, sc, text, W, H, portrait, lang):
+    tb, size, max_w, y, bh = _caption_box(text, W, H, portrait, lang)
     x0 = (W - max_w) / 2
     ctx.set_source_rgba(0.08, 0.08, 0.09, 0.72)
     w = tb.w + size * 0.9
