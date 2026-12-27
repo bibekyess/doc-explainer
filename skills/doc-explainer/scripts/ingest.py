@@ -147,6 +147,24 @@ def ingest_pdf(pdf, out, pages_spec, slides, width):
 
 
 # ------------------------------------------------------------------ pptx without LibreOffice
+FONT_GLOBS = [   # fonts with Hangul (and CJK), tried before falling back to DejaVu, which has none
+    "/usr/share/fonts/**/NotoSansCJK*-Regular.tt[cf]", "/usr/share/fonts/**/NotoSansKR*.[ot]tf",
+    "/usr/share/fonts/**/NanumGothic.ttf", "/usr/share/fonts/**/NanumBarunGothic.ttf",
+    "/System/Library/Fonts/AppleSDGothicNeo.ttc", "C:/Windows/Fonts/malgun.ttf",
+    os.path.join(os.path.expanduser(os.environ.get("SKETCH_ASSETS", "~/.cache/sketch-explainer")),
+                 "fonts", "Gaegu-Bold.ttf"),   # installed by setup.py; handwritten, but it has Hangul
+    "/usr/share/fonts/**/DejaVuSans.ttf",
+]
+
+
+def slide_font():
+    """First available font from FONT_GLOBS (None: PIL's tiny default font)."""
+    for g in FONT_GLOBS:
+        hits = sorted(glob.glob(g, recursive=True))
+        if hits:
+            return hits[0]
+    return None
+
 def ingest_pptx_fallback(path, out, pages_spec, slides, width):
     """No converter available: rebuild each slide from its pictures and text boxes (approximate, but positions are right)."""
     pptx = need("pptx", "python-pptx")
@@ -158,7 +176,8 @@ def ingest_pptx_fallback(path, out, pages_spec, slides, width):
     SW, SH = prs.slide_width or Emu(12192000), prs.slide_height or Emu(6858000)
     k = width / SW
     PW, PH = int(SW * k), int(SH * k)
-    font_path = next((p for p in glob.glob("/usr/share/fonts/**/*.ttf", recursive=True) if "DejaVuSans.ttf" in p), None)
+    font_path = slide_font()
+    print("rebuilding slides with font:", font_path or "PIL default")
     slides = list(prs.slides)
     pages = []
     for n in parse_pages(pages_spec, len(slides)):

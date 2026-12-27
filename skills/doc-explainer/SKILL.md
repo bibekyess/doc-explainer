@@ -35,7 +35,7 @@ Setup tries the sources in `scripts/sources.json` in priority order (curl first,
 
 ## From a document
 
-1. **Get a PDF.** A PDF is ingested directly. For PPTX/PPT/DOCX/HWPX, convert to PDF first if you have a document-conversion tool (for example a `convert_document` tool) and pass both files: `--pdf converted.pdf`. Otherwise `ingest.py` converts with LibreOffice if it is installed, and as a last resort rebuilds pptx slides from their pictures and text (layout approximate; say so). If none of that works, install a converter with your package manager or pip and convert each slide to an image yourself.
+1. **Get a PDF.** A PDF is ingested directly. For PPTX/PPT/DOCX/HWPX, convert to PDF first if you have a document-conversion tool (for example a `convert_document` tool) and pass both files: `--pdf converted.pdf`. Otherwise `ingest.py` converts with LibreOffice if it is installed, and as a last resort rebuilds pptx slides from their pictures and text (layout approximate; say so). LibreOffice converts HWP but often not HWPX well: for HWPX, prefer a dedicated converter or a PDF saved from Hancom Office. If none of that works, install a converter with your package manager or pip and convert each slide to an image yourself.
 2. **Ingest:**
    ```bash
    python3 scripts/ingest.py guide.pdf --out SRC                       # PDF
