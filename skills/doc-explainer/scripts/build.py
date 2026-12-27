@@ -58,13 +58,91 @@ def chunk_caption(text, lang):
     return out
 
 
-def caption_times(chunks, t0, dur):
-    tot = sum(max(1, len(c)) for c in chunks) or 1
-    out, t = [], t0
-    for c in chunks:
-        d = dur * max(1, len(c)) / tot
-        out.append((t, t + d, c)); t += d
+def speech_pauses(x, sr, min_gap=0.12, hop=0.01):
+    """Midpoints (seconds from the clip start) of the silent gaps inside a narration clip."""
+    if x is None or len(x) == 0:
+        return []
+    h = max(1, int(sr * hop))
+    n = len(x) // h
+    if n < 3:
+        return []
+    rms = np.sqrt(np.mean(np.asarray(x[:n * h], np.float32).reshape(n, h) ** 2, axis=1))
+    quiet = rms < max(0.01, 0.06 * float(np.percentile(rms, 90)))
+    out, i = [], 0
+    while i < n:
+        if quiet[i]:
+            j = i
+            while j < n and quiet[j]:
+                j += 1
+            if i > 0 and j < n and (j - i) * hop >= min_gap:   # inside the clip, not its edges
+                out.append((i + j) / 2 * hop)
+            i = j
+        else:
+            i += 1
     return out
+
+
+PAUSE_END = re.compile(r"[.!?。！？,;:，、]$")
+
+
+def _match_in_order(est, pauses, skip_cost=1.0):
+    """Pair estimated split times with detected pauses, both in time order, minimising the total distance.
+    A split may go unmatched (cost skip_cost); a pause may go unused (a breath, not a split).
+    Returns {split index: pause time}."""
+    nb, npz = len(est), len(pauses)
+    INF = float("inf")
+    cost = [[INF] * (npz + 1) for _ in range(nb + 1)]
+    move = [[None] * (npz + 1) for _ in range(nb + 1)]
+    for j in range(npz + 1):
+        cost[0][j] = 0.0
+    for i in range(1, nb + 1):
+        cost[i][0] = cost[i - 1][0] + skip_cost; move[i][0] = "skip_split"
+        for j in range(1, npz + 1):
+            opts = [(cost[i - 1][j - 1] + abs(est[i - 1] - pauses[j - 1]), "match"),
+                    (cost[i - 1][j] + skip_cost, "skip_split"), (cost[i][j - 1], "skip_pause")]
+            cost[i][j], move[i][j] = min(opts)
+    out, i, j = {}, nb, npz
+    while i > 0:
+        m = move[i][j]
+        if m == "match":
+            out[i - 1] = pauses[j - 1]; i -= 1; j -= 1
+        elif m == "skip_split":
+            i -= 1
+        else:
+            j -= 1
+    return out
+
+
+def caption_times(chunks, t0, dur, x=None, sr=None):
+    """Caption windows for one narration clip starting at t0. Split points are estimated from character
+    counts; with the clip's audio `x`, the splits that follow punctuation are matched, in order, to the
+    real pauses in the speech (the voice pauses there). Other splits are spread by character count
+    between those anchors."""
+    w = [max(1, len(c)) for c in chunks]
+    tot = float(sum(w))
+    est = list(np.cumsum([dur * v / tot for v in w])[:-1])
+    anchors = {}
+    if x is not None and est:
+        punct = [k for k in range(len(est)) if PAUSE_END.search(chunks[k])]
+        pauses = speech_pauses(x, sr or tts.SR_OUT)
+        if punct and pauses:
+            got = _match_in_order([est[k] for k in punct], pauses, skip_cost=max(1.0, 0.4 * dur))   # drift grows with length
+            anchors = {punct[i]: t for i, t in got.items()}
+    # Fill: between consecutive anchors (and the clip edges), share the time by character count.
+    fixed = [(-1, 0.0)] + sorted(anchors.items()) + [(len(chunks) - 1, dur)]
+    bounds = list(est)
+    for (ka, ta), (kb, tb) in zip(fixed, fixed[1:]):
+        seg = w[ka + 1:kb + 1]
+        acc = ta
+        for k, v in zip(range(ka + 1, kb), seg):
+            acc += (tb - ta) * v / sum(seg)
+            bounds[k] = acc
+        if kb < len(bounds):
+            bounds[kb] = tb
+    edges = [0.0] + bounds + [dur]
+    for i in range(1, len(edges)):          # never let a caption collapse to nothing
+        edges[i] = max(edges[i], edges[i - 1] + 0.01)
+    return [(t0 + edges[i], t0 + min(edges[i + 1], dur), c) for i, c in enumerate(chunks)]
 
 
 def srt_time(t):
@@ -135,7 +213,7 @@ class Plan:
                 if beat_mode:
                     sc.captions = self._beat_captions(s, narr_text, step_wins, intro_win)
                 elif narr_text:
-                    sc.captions = caption_times(chunk_caption(narr_text, self.lang), lead, narr)
+                    sc.captions = caption_times(chunk_caption(narr_text, self.lang), lead, narr, x)
             self.scenes.append(sc)
             self.starts.append(t)
             progress(f"[plan] scene {i + 1}/{len(sb['scenes'])} ({s.get('template', 'idea')}): {dur:.1f}s")
@@ -157,6 +235,7 @@ class Plan:
         """Synthesize the scene narration + each step's narration as separate beats, concatenated
         with a silence gap. Returns (audio, total_narr, intro_window, step_windows, beat_windows)."""
         steps = s["steps"]
+        self._beat_audio = {}   # (kind, step index) -> that beat's audio, for caption timing
         specs = ([("intro", None, narr_text, {}, s.get("audio"))] if narr_text or s.get("audio") else []) + \
                 [("step", i, st["narration"], st.get("voice") or {}, st.get("audio")) for i, st in enumerate(steps)
                  if isinstance(st, dict) and st.get("narration")]
@@ -165,6 +244,7 @@ class Plan:
             xb, nb = tts.synth(text, self.lang, {**voice, **s.get("voice", {}), **vov}, cache, rec)
             windows.append((kind, si, t_cur, t_cur + nb))
             xs.append(xb)
+            self._beat_audio[(kind, si)] = xb
             t_cur += nb + BEAT_GAP
         gap = np.zeros(int(BEAT_GAP * tts.SR_OUT), np.float32)
         parts = []
@@ -184,11 +264,13 @@ class Plan:
     def _beat_captions(self, s, narr_text, step_wins, intro_win):
         caps = []
         if intro_win and narr_text:
-            caps += caption_times(chunk_caption(narr_text, self.lang), intro_win[0], max(intro_win[1] - intro_win[0], 0.01))
+            caps += caption_times(chunk_caption(narr_text, self.lang), intro_win[0], max(intro_win[1] - intro_win[0], 0.01),
+                                  self._beat_audio.get(("intro", None)))
         for i, st in enumerate(s["steps"]):
             w = step_wins[i] if step_wins else None
             if w and isinstance(st, dict) and st.get("narration"):
-                caps += caption_times(chunk_caption(st["narration"], self.lang), w[0], max(w[1] - w[0], 0.01))
+                caps += caption_times(chunk_caption(st["narration"], self.lang), w[0], max(w[1] - w[0], 0.01),
+                                      self._beat_audio.get(("step", i)))
         return caps
 
     def _bind_characters(self):
