@@ -442,10 +442,5 @@ if __name__ == "__main__":
     if not py_deps(install=not a.no_pip):
         sys.exit(1)
     node_deps(); fonts(); voices(langs, a.all_voices)
-    if "ko" in langs and not a.no_pip and not shutil.which("edge-tts"):
-        try:
-            pip_install("edge-tts")
-        except Exception:
-            pass
     summary()
     sys.exit(0 if check(langs) else 1)

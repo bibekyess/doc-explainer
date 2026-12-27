@@ -333,7 +333,9 @@ def _encode_segment(plan, a, b, path, part=1, parts=1):
 
 def default_workers():
     """Parallel render processes: CPUs we may actually use, capped by memory (~1 GB each) and at 6.
-    Containers often report the host's CPU count, so prefer the affinity mask and cgroup limits."""
+    Containers often report the host's CPU count, so prefer the affinity mask and cgroup limits.
+    Some sandboxes hide /sys/fs/cgroup; with no readable limit, assume a small box (2 CPUs, 4 GB)
+    rather than the host's size, which would start too many encoders for the real limits."""
     try:
         n = len(os.sched_getaffinity(0))
     except Exception:
@@ -343,7 +345,7 @@ def default_workers():
         if q != "max":
             n = min(n, max(1, int(int(q) / int(per))))
     except Exception:
-        pass
+        n = min(n, 2)
     mem = None
     for f in ("/sys/fs/cgroup/memory.max", "/sys/fs/cgroup/memory/memory.limit_in_bytes"):
         try:
@@ -354,15 +356,23 @@ def default_workers():
             pass
     if mem is None:
         try:
-            mem = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")
+            mem = min(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES"), 4 << 30)
         except Exception:
             mem = 4 << 30
     return max(1, min(n, mem // (1 << 30) - 1, 6))
 
 
 def render_video(plan, out_mp4, workers):
+    # segments go to the temp dir, not `out` (which may be exported), and are removed even on failure
+    tmp = tempfile.mkdtemp(prefix="sketch-seg-")
+    try:
+        _render_video(plan, out_mp4, workers, tmp)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def _render_video(plan, out_mp4, workers, tmp):
     n = plan.n_frames()
-    tmp = os.path.abspath(tempfile.mkdtemp(dir=plan.out, prefix=".seg_"))
     workers = max(1, min(workers, n // 60 or 1))
     bounds = [int(n * k / workers) for k in range(workers + 1)]
     segs = [os.path.join(tmp, f"s{k}.mp4") for k in range(workers)]
@@ -377,7 +387,10 @@ def render_video(plan, out_mp4, workers):
         for pr in procs: pr.start()
         for pr in procs: pr.join()
         if any(pr.exitcode != 0 for pr in procs):
-            raise SystemExit("a render worker failed")
+            # usually memory: the sandbox's real limit was lower than it looked; one worker needs ~1 GB
+            progress("[render] a render worker failed (out of memory?); retrying with 1 worker")
+            _encode_segment(plan, 0, n, segs[0])
+            segs = segs[:1]
     lst = os.path.join(tmp, "list.txt")
     open(lst, "w").write("".join(f"file '{s}'\n" for s in segs))
     progress("[render] frames done; mixing audio and encoding the final file")
@@ -389,7 +402,6 @@ def render_video(plan, out_mp4, workers):
     sf.write(wav, mixd, audio.SR)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-i", wav,
                     "-c:v", "copy", "-af", "loudnorm=I=-16:TP=-1.5:LRA=11", "-ar", "44100", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", out_mp4], check=True)
-    shutil.rmtree(tmp, ignore_errors=True)
     print(f"video: {out_mp4}  ({plan.total:.1f}s, {n} frames, {time.time() - t0:.0f}s render)")
 
 

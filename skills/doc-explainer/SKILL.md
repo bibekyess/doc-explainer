@@ -1,6 +1,6 @@
 ---
 name: doc-explainer
-description: Make narrated, hand-drawn whiteboard-style explainer and tutorial videos (MP4) in English or Korean, either from a topic or from the user's documents. Turns a PDF, PowerPoint/PPTX deck, user guide, manual or product screenshots into a follow-along walkthrough video that zooms into each screen, circles the button or panel being explained and narrates the steps; also makes book summaries, concept explainers, how-tos, lists, comparisons, timelines and two-person dialogue scenes with sketched characters, voice-over, subtitles and background music. Use when the user asks to turn a document, deck, slides, manual or guide into a video, or asks for a tutorial, walkthrough, onboarding, explainer, whiteboard, doodle or sketch video, or YouTube/Shorts videos that explain an idea. Default format is 16:9 YouTube; 9:16 Shorts on request.
+description: Make narrated, hand-drawn whiteboard-style explainer and tutorial videos (MP4) in English or Korean, either from a topic or from the user's documents. Turns a PDF, PowerPoint/PPTX deck, user guide, manual or product screenshots into a follow-along walkthrough video that zooms into each screen, circles the button or panel being explained and narrates the steps; also makes book summaries, concept explainers, how-tos, lists, comparisons, timelines and two-person dialogue scenes with sketched characters, voice-over, subtitles and background music. Use when the user asks for a VIDEO: to turn a document, deck, slides, manual or guide into a video, or for a tutorial, walkthrough, onboarding or explainer video, a whiteboard, doodle or sketch video, or YouTube/Shorts videos that explain an idea. Not for written guides, reports or slides without a video. Default format is 16:9 YouTube; 9:16 Shorts on request.
 ---
 
 # Doc Explainer
@@ -25,11 +25,11 @@ Two kinds of input:
 
 ## Setup (once per machine)
 
-Needs `python3`, `ffmpeg`, `node` and `npm`. Then:
+Needs `python3`, `ffmpeg`, `node` and `npm`. Check first; the assets may already be installed (for example baked into the image):
 
 ```bash
-python3 scripts/setup.py --lang en,ko     # ~220 MB into ~/.cache/sketch-explainer (override with SKETCH_ASSETS)
 python3 scripts/setup.py --check          # verify; also synthesizes a test phrase with each installed voice
+python3 scripts/setup.py --lang en,ko     # only if the check fails: ~220 MB into ~/.cache/sketch-explainer (override with SKETCH_ASSETS)
 ```
 Setup tries the sources in `scripts/sources.json` in priority order (curl first, then urllib), verifies checksums, and smoke-tests the voice. **Don't hunt for other download mirrors yourself.** If setup reports the voice as blocked, follow `references/voices.md` → "Installing in locked-down sandboxes" (set `SKETCH_MIRROR` to the user's own mirror). Without any offline voice, renders still work with an online voice, or silently with `"voice": {"engine": "none"}`.
 
