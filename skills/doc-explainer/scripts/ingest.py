@@ -157,6 +157,26 @@ FONT_GLOBS = [   # fonts with Hangul (and CJK), tried before falling back to Dej
 ]
 
 
+def _ink_light_icon(im):
+    """The rebuild draws on white with black text, ignoring the deck's theme. A transparent picture
+    whose visible pixels are all near-white (an icon made for a dark slide) would vanish, so draw it
+    in dark ink instead. Photos and screenshots have dark or coloured pixels and are left alone."""
+    from PIL import Image
+    a = im.getchannel("A")
+    if a.getextrema()[0] == 255:            # fully opaque: a photo or screenshot
+        return im
+    rgb = im.convert("RGB")
+    mask = a.point(lambda v: 255 if v > 128 else 0)
+    if not mask.getbbox():
+        return im
+    visible_min = Image.composite(rgb.convert("L"), Image.new("L", im.size, 255), mask).getextrema()[0]
+    if visible_min < 215:                   # has dark pixels where it is visible: keep its colours
+        return im
+    ink = Image.new("RGBA", im.size, (30, 30, 32, 255))
+    ink.putalpha(a)
+    return ink
+
+
 def slide_font():
     """First available font from FONT_GLOBS (None: PIL's tiny default font)."""
     for g in FONT_GLOBS:
@@ -195,8 +215,9 @@ def ingest_pptx_fallback(path, out, pages_spec, slides, width):
                 x, y, w, h = sh.left * k, sh.top * k, sh.width * k, sh.height * k
                 if hasattr(sh, "image"):
                     try:
-                        im = Image.open(io.BytesIO(sh.image.blob)).convert("RGB").resize((max(1, int(w)), max(1, int(h))))
-                        canvas.paste(im, (int(x), int(y)))
+                        im = Image.open(io.BytesIO(sh.image.blob)).convert("RGBA").resize((max(1, int(w)), max(1, int(h))))
+                        im = _ink_light_icon(im)
+                        canvas.paste(im, (int(x), int(y)), im)   # alpha as mask: transparent icons were pasted as black squares
                         if w * h / (PW * PH) >= 0.04:
                             imgs.append([round(x / PW, 3), round(y / PH, 3), round(w / PW, 3), round(h / PH, 3)])
                     except Exception:
