@@ -36,7 +36,7 @@ How to write a storyboard: [SKILL.md](skills/doc-explainer/SKILL.md) and [the st
 
 ## Voices
 
-By default it uses the offline Supertonic 3 voice (English and Korean, 10 speakers). If `ELEVENLABS_API_KEY`, `OPENAI_API_KEY` or `GOOGLE_API_KEY` is set, that cloud voice is used instead, which sends the narration text to the provider. See [voices.md](skills/doc-explainer/references/voices.md).
+By default it uses the offline Supertonic 3 voice (English and Korean, 10 speakers), and nothing leaves your machine. Cloud voices (ElevenLabs, OpenAI, Google) are used only when the storyboard names one; they send the narration text to that provider. See [voices.md](skills/doc-explainer/references/voices.md).
 
 ## Third-party assets
 

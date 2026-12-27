@@ -1,9 +1,9 @@
 """Narration: text -> mono float32 audio @ 44.1 kHz, plus the mouth-open envelope for talking characters.
 
 Engines (storyboard "voice": {"engine": ...}); see references/voices.md for the full guide:
-  auto        (default) best available, in this order:
-                cloud voice whose API key is set (ELEVENLABS_API_KEY > OPENAI_API_KEY > GOOGLE_API_KEY)
-                -> supertonic (offline, en+ko) -> edge (online, ko only) -> sherpa (offline Piper/Mimic3)
+  auto        (default) the best OFFLINE engine: supertonic -> sherpa. Never sends text anywhere.
+              The engine is chosen once per language for the whole video; it never switches mid-video.
+              Cloud and online engines are used only when the storyboard names them explicitly.
   supertonic  offline Supertonic 3 (Supertone): natural EN + KO, 10 voices F1-F5 / M1-M5, 44.1 kHz
   sherpa      offline Piper "amy" (en) / Mimic3 "kss" (ko); lower quality fallback
   elevenlabs  cloud, best expressiveness (ELEVENLABS_API_KEY)
@@ -20,7 +20,7 @@ import assets as A
 
 SR_OUT = 44100
 _tts_cache = {}
-_down = set()                       # engines that failed this run (skip them in auto)
+_chosen = {}                        # lang -> engine picked by "auto" for this video
 HERE = os.path.dirname(os.path.abspath(__file__))
 _SRC = json.load(open(os.path.join(HERE, "sources.json")))["voices"]
 
@@ -31,7 +31,6 @@ EDGE_DEFAULT = {"en": "en-US-AriaNeural", "ko": "ko-KR-SunHiNeural"}
 OPENAI_DEFAULT = {"model": "gpt-4o-mini-tts", "name": "nova"}
 ELEVEN_DEFAULT = {"model": "eleven_multilingual_v2", "name": "21m00Tcm4TlvDq8ikWAM"}   # "Rachel"
 GOOGLE_DEFAULT = {"en": "en-US-Neural2-F", "ko": "ko-KR-Neural2-A"}
-CLOUD_KEYS = [("elevenlabs", "ELEVENLABS_API_KEY"), ("openai", "OPENAI_API_KEY"), ("google", "GOOGLE_API_KEY")]
 
 
 def clean(text):
@@ -73,7 +72,7 @@ def _http_post(url, headers, body, out):
     """POST JSON with curl (works in sandboxes that block Python sockets); falls back to urllib."""
     data = json.dumps(body)
     if shutil.which("curl"):
-        cmd = ["curl", "-fsS", "--connect-timeout", "12", "--max-time", "180", "-X", "POST", url, "-o", out,
+        cmd = ["curl", "-fsS", "--connect-timeout", "12", "--max-time", "180", "--retry", "3", "-X", "POST", url, "-o", out,
                "-H", "Content-Type: application/json", "--data-binary", "@-"]
         for k, v in headers.items():
             cmd += ["-H", f"{k}: {v}"]
@@ -197,9 +196,9 @@ ENGINES = {"supertonic": _supertonic, "sherpa": _sherpa, "edge": _edge, "openai"
 
 
 def auto_order(lang):
-    order = [e for e, k in CLOUD_KEYS if os.environ.get(k)]
-    order += ["supertonic"] + (["edge"] if lang == "ko" else []) + ["sherpa"]
-    return order
+    """Offline engines only: "auto" must never send narration text to a third party.
+    Cloud voices (elevenlabs, openai, google) and edge are opt-in by naming them."""
+    return ["supertonic", "sherpa"]
 
 
 def estimate_seconds(text, lang):
@@ -215,20 +214,20 @@ def synth(text, lang, voice, cache_dir, audio_path=None):
     if audio_path:
         eng = "file"
     if eng == "auto":
+        if lang in _chosen:   # one engine per video: a later failure is an error, not a silent voice change
+            return synth(text, lang, {**voice, "engine": _chosen[lang]}, cache_dir)
         last = None
         for e in auto_order(lang):
-            if e in _down:
-                continue
             try:
                 out = synth(text, lang, {**voice, "engine": e}, cache_dir)
-                if e not in _tts_cache.setdefault("_announced", set()):
-                    _tts_cache["_announced"].add(e)
-                    print(f"[tts] voice engine: {e} ({lang})", flush=True)
-                return out
             except Exception as ex:
-                _down.add(e); last = ex
+                last = ex
                 print(f"[tts] {e} unavailable ({type(ex).__name__}: {str(ex)[:90]}); trying next", flush=True)
-        raise RuntimeError(f"no voice engine worked for '{lang}': {last}")
+                continue
+            _chosen[lang] = e
+            print(f"[tts] voice engine: {e} ({lang}), used for the whole video", flush=True)
+            return out
+        raise RuntimeError(f"no offline voice engine worked for '{lang}' (run scripts/setup.py): {last}")
     text = clean(text)
     if not text and eng != "file":
         return np.zeros(0, np.float32), 0.0

@@ -129,7 +129,7 @@ Each step's narration is voiced separately, so the zoom and the mark land exactl
 
 ## Voices
 
-`"voice": {"engine": "auto"}` (default) picks the best available engine: cloud voices if an API key is set, otherwise the offline **Supertonic 3** voice (natural English and Korean). Common settings:
+`"voice": {"engine": "auto"}` (default) uses the offline **Supertonic 3** voice (natural English and Korean), or the offline fallback, and keeps one engine for the whole video. Cloud voices are used only when named, e.g. `{"engine": "openai"}`. Common settings:
 
 ```json
 "voice": {"engine": "auto", "speaker": "F1", "speed": 1.0}

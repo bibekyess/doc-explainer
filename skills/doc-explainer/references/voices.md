@@ -11,7 +11,9 @@
 | 5 | `edge` | ★★★★☆ | en, ko | `edge-tts` + internet to Microsoft (often blocked in sandboxes) | `{"engine":"edge","name":"ko-KR-SunHiNeural"}` |
 | 6 | `sherpa` (Piper amy / Mimic3 kss) | ★★☆☆☆ robotic (ko), OK (en) | en / ko | fallback voices (`setup.py --all-voices`) | `{"engine":"sherpa"}` |
 
-**Default `"engine": "auto"`** uses the first that works: a cloud voice **only if its API key is set** (ElevenLabs > OpenAI > Google) → Supertonic → Edge (Korean only) → Piper/Mimic3. The build log prints the engine used (`[tts] voice engine: supertonic (ko)`). An engine that fails is skipped for the rest of the render.
+**Default `"engine": "auto"`** is offline only: Supertonic → Piper/Mimic3. It never sends narration text to a third party, even when an API key is set. The engine is chosen once per language and kept for the whole video: if it fails later, the build stops rather than switching to a different voice mid-video. The build log prints the engine used (`[tts] voice engine: supertonic (ko), used for the whole video`).
+
+Cloud engines and `edge` are **opt-in**: set `"engine"` to one of them by name. They send the narration text to the provider, so use them only when the user asks, and not for confidential documents without the user's agreement. Their HTTP calls retry transient errors 3 times.
 
 The cloud engines are implemented to their providers' documented REST APIs and are called with `curl`. They're untested in the sandbox where this skill was built (no keys), so run a 1-scene `--check` first.
 

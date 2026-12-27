@@ -84,8 +84,8 @@ Setup tries the sources in `scripts/sources.json` in priority order (curl first,
 
 ## Voices, music and sound
 
-- Default `"voice": {"engine": "auto"}` uses the best available engine. If the user has set an API key (`ELEVENLABS_API_KEY`, `OPENAI_API_KEY` or `GOOGLE_API_KEY`), the cloud voice is used. Otherwise it's the **offline Supertonic 3** voice (natural English and Korean, 10 voices: `"speaker": "F1"`–`"F5"`, `"M1"`–`"M5"`). The log prints which engine was used.
-- For the best possible narration, suggest that the user set a cloud API key. Their own recordings also work (`"engine": "file"` plus a per-scene `audio`). See `references/voices.md`.
+- Default `"voice": {"engine": "auto"}` is **offline only**: the **Supertonic 3** voice (natural English and Korean, 10 voices: `"speaker": "F1"`–`"F5"`, `"M1"`–`"M5"`), or the Piper/Mimic3 fallback. It never sends text anywhere, and it keeps one engine for the whole video: if that engine fails later, the build stops instead of switching voices. The log prints which engine was used.
+- Cloud voices (`elevenlabs`, `openai`, `google`) and `edge` send the narration text to that provider, so use one only when the user asks for it, by naming it (`"engine": "openai"`), never just because an API key is set. Don't use them for confidential documents unless the user agrees. Their own recordings also work (`"engine": "file"` plus a per-scene `audio`). See `references/voices.md`.
 - `"music": "auto"` generates a soft lo-fi bed in code (no licence issues) and ducks it under the voice automatically. You can also pass a path to your own track, or `"none"`. The final mix is loudness-normalised to -16 LUFS.
 - Sound effects: `"sfx": "pops"` (default) plays only a soft pop when icons and step numbers appear. Use `"none"` for silence.
 - Pacing: there's about 1.2 s between scenes and 0.35 s between walkthrough steps. Use `hold` on a scene to give it more breathing room.
