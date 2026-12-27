@@ -37,6 +37,20 @@ def _norm(s):
     return re.sub(r"[^\w]+", "", s.lower())
 
 
+def _tok_match(tok, w, first, last):
+    """Does page token `tok` match query word `w`? Exact, plus two allowed extras:
+    the last word may carry a non-ASCII suffix (a Korean particle: "설정" matches "설정을"), and the
+    first word a numeric prefix (a list number: "add" matches "1add" from "1.Add"). So "Add" no
+    longer matches "Address" or "Additional"."""
+    if tok == w:
+        return True
+    if last and tok.startswith(w) and not tok[len(w):].isascii():
+        return True
+    if first and tok.endswith(w) and tok[:-len(w)].isdigit():
+        return True
+    return False
+
+
 def find(manifest, n, text, within=None):
     """All boxes where `text` appears on page n (word sequence match, case/punctuation-insensitive).
     within: optional box; only matches whose centre lies inside it."""
@@ -47,7 +61,7 @@ def find(manifest, n, text, within=None):
     toks = [_norm(w["t"]) for w in ws]
     out = []
     for i in range(len(ws)):
-        if not toks[i] or not toks[i].startswith(want[0]) and want[0] not in toks[i]:
+        if not toks[i] or not _tok_match(toks[i], want[0], True, len(want) == 1):
             continue
         j, k, ok = i, 0, True
         idx = []
@@ -56,7 +70,7 @@ def find(manifest, n, text, within=None):
                 ok = False; break
             if not toks[j]:
                 j += 1; continue
-            if want[k] == toks[j] or (k == 0 and toks[j].endswith(want[k])) or (k == len(want) - 1 and toks[j].startswith(want[k])):
+            if _tok_match(toks[j], want[k], k == 0, k == len(want) - 1):
                 idx.append(j); j += 1; k += 1
             else:
                 ok = False; break
