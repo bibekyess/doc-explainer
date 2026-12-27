@@ -1,0 +1,134 @@
+{
+  "title": "Rich Dad Poor Dad in 60 seconds",
+  "lang": "en",
+  "format": "landscape",
+  "theme": "auto",
+  "voice": {
+    "engine": "auto"
+  },
+  "music": "auto",
+  "sfx": "pops",
+  "cast": {
+    "kid": {
+      "hair": "ShortThree"
+    },
+    "rich": {
+      "hair": "GrayShort",
+      "beard": "FullMedium"
+    },
+    "poor": {
+      "hair": "Bald",
+      "accessory": "Glasses"
+    }
+  },
+  "scenes": [
+    {
+      "template": "title",
+      "title": "Rich Dad Poor Dad",
+      "subtitle": "What the rich teach their kids about money",
+      "characters": [
+        "rich",
+        "poor"
+      ],
+      "pose": "stand",
+      "mood": "calm",
+      "highlight": [
+        "Rich Dad"
+      ],
+      "narration": "A quick summary of Rich Dad Poor Dad by Robert Kiyosaki."
+    },
+    {
+      "template": "compare",
+      "heading": "Two dads, two mindsets",
+      "left": {
+        "title": "Poor dad",
+        "icon": "briefcase",
+        "items": [
+          "Study hard, get a safe job",
+          "I can't afford it"
+        ]
+      },
+      "right": {
+        "title": "Rich dad",
+        "icon": "pig-money",
+        "items": [
+          "Learn how money works",
+          "How can I afford it?"
+        ]
+      },
+      "narration": "Robert grew up with two father figures. One said: get a safe job. The other asked: how can I afford it?"
+    },
+    {
+      "template": "dialogue",
+      "speaker": "rich",
+      "listener": "kid",
+      "bubble": "The rich don't work for money. They make money work for them.",
+      "highlight": [
+        "money work for them"
+      ],
+      "mood": {
+        "rich": "happy",
+        "kid": "calm"
+      },
+      "pose": {
+        "rich": "explain",
+        "kid": "stand"
+      },
+      "icon": "coin",
+      "narration": "His rich dad's big lesson: don't just work for money. Make your money work for you."
+    },
+    {
+      "template": "compare",
+      "heading": "Assets vs liabilities",
+      "mode": "plain",
+      "left": {
+        "title": "Assets",
+        "icon": "trending-up",
+        "items": [
+          "Put money in your pocket",
+          "Rental income, businesses"
+        ]
+      },
+      "right": {
+        "title": "Liabilities",
+        "icon": "trending-down",
+        "items": [
+          "Take money out of your pocket",
+          "Car loans, credit cards"
+        ]
+      },
+      "narration": "Assets put money in your pocket. Liabilities take money out. The rich buy assets first."
+    },
+    {
+      "template": "flow",
+      "heading": "Pay yourself first",
+      "steps": [
+        {
+          "label": "Earn",
+          "icon": "cash"
+        },
+        {
+          "label": "Buy assets",
+          "icon": "building-store"
+        },
+        {
+          "label": "Assets pay expenses",
+          "icon": "receipt"
+        }
+      ],
+      "narration": "So pay yourself first. Earn, buy assets, and let the income from those assets pay for your lifestyle."
+    },
+    {
+      "template": "recap",
+      "items": [
+        "Make money work for you",
+        "Know assets from liabilities",
+        "Keep learning about money"
+      ],
+      "character": "kid",
+      "pose": "point",
+      "mood": "happy",
+      "narration": "To recap: make money work for you, know assets from liabilities, and keep learning. Thanks for watching!"
+    }
+  ]
+}

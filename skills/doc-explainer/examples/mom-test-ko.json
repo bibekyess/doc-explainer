@@ -1,0 +1,143 @@
+{
+  "title": "마미 테스트 90초 요약",
+  "lang": "ko",
+  "format": "portrait",
+  "theme": "auto",
+  "voice": {
+    "engine": "auto"
+  },
+  "music": "auto",
+  "cast": {
+    "min": {
+      "hair": "ShortTwo"
+    },
+    "mom": {
+      "hair": "LongHair"
+    }
+  },
+  "scenes": [
+    {
+      "template": "title",
+      "title": "마미 테스트",
+      "subtitle": "고객과의 대화에서 진짜 답을 얻는 법",
+      "characters": [
+        "min",
+        "mom"
+      ],
+      "highlight": [
+        "마미 테스트"
+      ],
+      "narration": "롭 피츠패트릭의 책, 마미 테스트를 짧게 요약해 드립니다."
+    },
+    {
+      "template": "dialogue",
+      "speaker": "min",
+      "listener": "mom",
+      "bubble": "엄마, 제 앱 아이디어 어때요? 사실 거예요?",
+      "highlight": [
+        "사실 거예요?"
+      ],
+      "mood": {
+        "min": "excited",
+        "mom": "happy"
+      },
+      "pose": {
+        "min": "explain",
+        "mom": "coffee"
+      },
+      "icon": "bulb",
+      "narration": "새로운 아이디어가 생겨서 엄마에게 살 거냐고 물어본다고 상상해 보세요.",
+      "heading": "엄마에게 물어보기"
+    },
+    {
+      "template": "dialogue",
+      "speaker": "mom",
+      "listener": "min",
+      "bubble": "당연하지! 정말 멋진 생각이구나.",
+      "highlight": [
+        "멋진 생각"
+      ],
+      "mood": {
+        "mom": "happy",
+        "min": "happy"
+      },
+      "pose": {
+        "mom": "coffee",
+        "min": "explain"
+      },
+      "reaction": "thumb-down",
+      "narration": "엄마는 좋다고 하시겠죠. 하지만 엄마는 당신의 기분을 지켜주고 싶어 해요. 그래서 이 대답은 아무것도 알려주지 않습니다.",
+      "heading": "엄마는 거짓말을 해요"
+    },
+    {
+      "template": "compare",
+      "heading": "더 좋은 질문하기",
+      "left": {
+        "title": "나쁜 질문",
+        "icon": "thumb-down",
+        "items": [
+          "이거 사실 거예요?",
+          "좋은 아이디어 같아요?"
+        ]
+      },
+      "right": {
+        "title": "좋은 질문",
+        "icon": "thumb-up",
+        "items": [
+          "지금은 어떻게 해결하세요?",
+          "마지막으로 겪은 게 언제예요?"
+        ]
+      },
+      "narration": "그러니 아이디어에 대해 묻지 마세요. 대신 지금은 그 문제를 어떻게 해결하는지, 마지막으로 겪은 게 언제인지 물어보세요."
+    },
+    {
+      "template": "list",
+      "heading": "세 가지 규칙",
+      "marker": "number",
+      "character": "mom",
+      "pose": "explain",
+      "mood": "calm",
+      "items": [
+        "내 아이디어 말고 그들의 삶에 대해",
+        "과거의 구체적인 경험을",
+        "말은 줄이고 더 많이 듣기"
+      ],
+      "highlight": [
+        "그들의 삶"
+      ],
+      "narration": "책은 세 가지 규칙을 알려줍니다. 내 아이디어가 아니라 그들의 삶에 대해 이야기하고, 과거의 구체적인 경험을 묻고, 말은 줄이고 더 많이 들으세요."
+    },
+    {
+      "template": "flow",
+      "heading": "진짜 관심의 신호",
+      "steps": [
+        {
+          "label": "시간",
+          "icon": "clock"
+        },
+        {
+          "label": "평판",
+          "icon": "users"
+        },
+        {
+          "label": "돈",
+          "icon": "coin"
+        }
+      ],
+      "narration": "마지막으로 약속을 확인하세요. 좋은 미팅은 상대가 시간이나 평판, 혹은 돈을 내놓으며 끝납니다."
+    },
+    {
+      "template": "recap",
+      "items": [
+        "설명하지 말고 들으세요",
+        "과거에 대해 물으세요",
+        "진짜 약속을 찾으세요"
+      ],
+      "character": "min",
+      "pose": "explain",
+      "mood": "happy",
+      "narration": "정리하면, 설명하지 말고 들으세요. 과거에 대해 물으세요. 그리고 진짜 약속을 찾으세요. 시청해 주셔서 감사합니다!"
+    }
+  ],
+  "sfx": "pops"
+}

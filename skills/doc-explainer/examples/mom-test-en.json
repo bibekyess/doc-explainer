@@ -1,0 +1,177 @@
+{
+  "title": "The Mom Test in 90 seconds",
+  "lang": "en",
+  "format": "landscape",
+  "theme": "auto",
+  "voice": {
+    "engine": "auto"
+  },
+  "music": "auto",
+  "cast": {
+    "min": {
+      "hair": "ShortTwo"
+    },
+    "mom": {
+      "hair": "LongHair"
+    }
+  },
+  "scenes": [
+    {
+      "template": "title",
+      "title": "The Mom Test",
+      "subtitle": "How to learn the truth from customer conversations",
+      "characters": [
+        "min",
+        "mom"
+      ],
+      "highlight": [
+        "Mom Test"
+      ],
+      "narration": "Here's a quick summary of The Mom Test by Rob Fitzpatrick, a book about how to talk to customers."
+    },
+    {
+      "template": "dialogue",
+      "speaker": "min",
+      "listener": "mom",
+      "bubble": "Mom, I have a business idea. Would you buy my app?",
+      "highlight": [
+        "Would you buy"
+      ],
+      "mood": {
+        "min": "excited",
+        "mom": "happy"
+      },
+      "pose": {
+        "min": "explain",
+        "mom": "coffee"
+      },
+      "icon": "bulb",
+      "narration": "Imagine you have a new idea, and you ask your mom if she would buy it."
+    },
+    {
+      "template": "dialogue",
+      "speaker": "mom",
+      "listener": "min",
+      "bubble": "Of course, sweetie! It sounds wonderful.",
+      "highlight": [
+        "sounds wonderful"
+      ],
+      "mood": {
+        "mom": "happy",
+        "min": "happy"
+      },
+      "pose": {
+        "mom": "coffee",
+        "min": "explain"
+      },
+      "reaction": "thumb-down",
+      "narration": "She says she loves it. But she's your mom. She wants to protect your feelings, so her answer tells you nothing."
+    },
+    {
+      "template": "idea",
+      "character": "min",
+      "pose": "point",
+      "mood": "serious",
+      "heading": "Everyone is your mom",
+      "points": [
+        "People are polite",
+        "They guess about the future",
+        "Compliments feel good but prove nothing"
+      ],
+      "highlight": [
+        "prove nothing"
+      ],
+      "icon": "mood-smile",
+      "narration": "The problem is that everyone acts like your mom. People are polite, they guess about the future, and compliments prove nothing."
+    },
+    {
+      "template": "compare",
+      "heading": "Ask better questions",
+      "left": {
+        "title": "Bad",
+        "icon": "thumb-down",
+        "items": [
+          "Would you buy this?",
+          "Is this a good idea?"
+        ]
+      },
+      "right": {
+        "title": "Good",
+        "icon": "thumb-up",
+        "items": [
+          "How do you handle this today?",
+          "When did it last happen?"
+        ]
+      },
+      "narration": "So stop asking about your idea. Instead, ask how they handle the problem today, and when it last happened."
+    },
+    {
+      "template": "list",
+      "heading": "The three rules",
+      "marker": "number",
+      "character": "mom",
+      "pose": "explain",
+      "mood": "calm",
+      "items": [
+        "Talk about their life, not your idea",
+        "Ask about specifics in the past",
+        "Talk less and listen more"
+      ],
+      "highlight": [
+        "their life"
+      ],
+      "narration": "The book gives three simple rules. Talk about their life, not your idea. Ask about specific things that already happened. And talk less, listen more."
+    },
+    {
+      "template": "flow",
+      "heading": "Look for real commitment",
+      "steps": [
+        {
+          "label": "Their time",
+          "icon": "clock"
+        },
+        {
+          "label": "Their reputation",
+          "icon": "users"
+        },
+        {
+          "label": "Their money",
+          "icon": "coin"
+        }
+      ],
+      "narration": "Finally, look for commitment. A good meeting ends with them giving you their time, their reputation, or their money."
+    },
+    {
+      "template": "map",
+      "center": "Bad data",
+      "branches": [
+        {
+          "label": "Compliments",
+          "icon": "heart"
+        },
+        {
+          "label": "Vague claims",
+          "icon": "cloud"
+        },
+        {
+          "label": "Future promises",
+          "icon": "crystal-ball"
+        }
+      ],
+      "narration": "And watch out for bad data: compliments, vague claims, and promises about the future."
+    },
+    {
+      "template": "recap",
+      "items": [
+        "Don't pitch, listen",
+        "Ask about the past",
+        "Look for commitment"
+      ],
+      "character": "min",
+      "pose": "explain",
+      "mood": "happy",
+      "narration": "To recap: don't pitch, listen. Ask about the past. And look for real commitment. Thanks for watching!"
+    }
+  ],
+  "sfx": "pops"
+}

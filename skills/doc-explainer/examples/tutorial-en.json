@@ -1,0 +1,80 @@
+{
+  "_note": "Pattern for a tutorial made from a user guide. Run scripts/ingest.py guide.pdf --out SRC first; page numbers, crops and targets below come from SRC/outline.md, page-NN.grid.png and scripts/find.py.",
+  "title": "Notely in 2 minutes",
+  "lang": "en",
+  "format": "landscape",
+  "theme": "notebook",
+  "source": "SRC/manifest.json",
+  "voice": {"engine": "auto"},
+  "music": "auto",
+  "cast": {"jin": {"hair": "ShortTwo"}, "ana": {"hair": "LongHair"}},
+  "scenes": [
+    {
+      "template": "title",
+      "title": "Notely in 2 minutes",
+      "subtitle": "Write, find and share team notes",
+      "characters": ["jin", "ana"],
+      "highlight": ["2 minutes"],
+      "narration": "Here's how to get started with Notely, the shared notebook for your team."
+    },
+    {
+      "template": "dialogue",
+      "speaker": "ana",
+      "listener": "jin",
+      "bubble": "Where did we put last week's meeting notes?",
+      "highlight": ["meeting notes"],
+      "mood": {"ana": "worried", "jin": "calm"},
+      "pose": {"ana": "shrug", "jin": "laptop"},
+      "narration": "Notes end up scattered across chats and files, and nobody can find them when they need them."
+    },
+    {
+      "template": "chapter",
+      "number": "01",
+      "title": "Your workspace",
+      "icon": "layout-sidebar",
+      "narration": "First, your workspace."
+    },
+    {
+      "template": "walkthrough",
+      "page": 3,
+      "crop": [0.33, 0.25, 0.62, 0.66],
+      "narration": "This is the home screen.",
+      "steps": [
+        {"target": {"text": "New note"}, "label": "Create a note", "narration": "Click New note to start writing."},
+        {"target": {"text": "Search", "nth": 1}, "label": "Find anything", "mark": "box", "narration": "Use Search to find any note by a word or a person's name."},
+        {"target": {"box": [0.35, 0.33, 0.17, 0.52]}, "mark": "spotlight", "zoom": false, "narration": "Every notebook your team shares is listed on the left."}
+      ]
+    },
+    {
+      "template": "chapter",
+      "number": "02",
+      "title": "Ask your notes",
+      "icon": "message-question",
+      "narration": "Next, ask questions about your notes."
+    },
+    {
+      "template": "walkthrough",
+      "page": 5,
+      "crop": [0.36, 0.28, 0.58, 0.6],
+      "steps": [
+        {"target": {"text": "Ask"}, "label": "Open Ask", "narration": "Open the Ask panel on the right."},
+        {"target": {"text": "Sources"}, "mark": "underline", "label": "Check the sources", "narration": "Every answer lists the notes it came from, so you can check it."}
+      ]
+    },
+    {
+      "template": "prompt",
+      "prompt": "What did we decide about the launch date?",
+      "reply": "You moved it to May 12 (Launch sync, Apr 3).",
+      "highlight": ["launch date"],
+      "narration": "For example, ask what your team decided about the launch date, and Notely answers from your meeting notes."
+    },
+    {
+      "template": "recap",
+      "items": ["Write in shared notebooks", "Search by word or person", "Ask, then check the sources"],
+      "character": "jin",
+      "pose": "explain",
+      "mood": "happy",
+      "narration": "That's it: write in shared notebooks, search for anything, and ask questions with sources. Thanks for watching!"
+    }
+  ]
+}
