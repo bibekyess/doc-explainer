@@ -3,6 +3,8 @@ character colours and music mood, so different videos look different.
 
 storyboard: "theme": "<name>" or "auto" (default; picks by topic and avoids the last 2 used).
 """
+import re
+
 THEMES = {
     "notebook": {
         "desc": "Grid notebook paper, black pencil, yellow highlighter. Friendly and neutral.",
@@ -109,10 +111,20 @@ FONT_FILES = sorted(FONT_METRICS)
 DEFAULT = "notebook"
 
 
+def _kw_count(blob, k):
+    """Count whole-word uses of keyword k, so "ai" doesn't match inside "explain".
+    English keywords may take a plural ending; Korean ones may take a particle ("과학은")."""
+    if k.isascii():
+        pat = r"(?<!\w)" + re.escape(k) + r"(?:s|es)?(?!\w)"
+    else:
+        pat = r"(?<!\w)" + re.escape(k)
+    return len(re.findall(pat, blob))
+
+
 def pick(title, text, recent):
     """Choose a theme for a topic: keyword score, skipping the most recently used themes."""
     blob = f"{title} {text}".lower()
-    scores = {n: sum(blob.count(k) for k in t["keywords"]) for n, t in THEMES.items()}
+    scores = {n: sum(_kw_count(blob, k) for k in t["keywords"]) for n, t in THEMES.items()}
     avoid = set(recent[-2:])
     cands = [n for n in THEMES if n not in avoid] or list(THEMES)
     best = max(scores[n] for n in cands)
