@@ -44,7 +44,8 @@ FONTS = {
 }
 PRIMARY_VOICE = "supertonic-3"                       # best offline voice, en + ko (+29 more languages)
 FALLBACK_VOICE = {"en": "vits-piper-en_US-amy-medium", "ko": "vits-mimic3-ko_KO-kss_low"}
-NODE_DEPS = ["@opeepsfun/open-peeps@1.0.6", "@tabler/icons@3", "react@18", "react-dom@18", "esbuild@0.25"]
+NODE_DEPS = ["@opeepsfun/open-peeps@1.0.6", "@tabler/icons@3.62.0", "react@18.3.1", "react-dom@18.3.1",
+             "esbuild@0.25.12"]   # exact versions: icon names in references/catalog.md must not drift
 SPLIT = 45 * 1024 * 1024                              # GitHub warns above 50 MB, refuses above 100 MB
 _bad_hosts, _report = set(), []
 
