@@ -1,5 +1,5 @@
 {
-  "_doc": "Download sources in priority order. setup.py tries each until one passes its checks. ${MIRROR} = $SKETCH_MIRROR (your own mirror, tried FIRST when set). Files over 45 MB in a mirror are split into .part00, .part01, ... (setup.py --make-mirror does this).",
+  "_doc": "Download sources in priority order. setup.py tries each until one passes its checks. ${MIRROR} = $SKETCH_MIRROR (your own mirror, tried FIRST when set). Files over 45 MB in a mirror are split into .part00, .part01, ... (setup.py --make-mirror does this). Official downloads are pinned by sha256 (from GitHub's release metadata); mirror files are checked against the mirror's SHA256SUMS.",
   "voices": {
     "supertonic-3": {
       "dir": "sherpa-onnx-supertonic-3-tts-int8-2026-05-11",
@@ -7,7 +7,8 @@
       "check": ["duration_predictor.int8.onnx", "text_encoder.int8.onnx", "vector_estimator.int8.onnx", "vocoder.int8.onnx", "tts.json", "unicode_indexer.bin", "voice.bin"],
       "sources": [
         {"type": "tarball", "url": "${MIRROR}/voices/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2"},
-        {"type": "tarball", "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2"}
+        {"type": "tarball", "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2",
+         "sha256": "82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427"}
       ]
     },
     "vits-piper-en_US-amy-medium": {
@@ -16,7 +17,8 @@
       "check": ["tokens.txt"],
       "sources": [
         {"type": "tarball", "url": "${MIRROR}/voices/vits-piper-en_US-amy-medium.tar.bz2"},
-        {"type": "tarball", "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-amy-medium.tar.bz2"},
+        {"type": "tarball", "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-en_US-amy-medium.tar.bz2",
+         "sha256": "9a5d1fc497f85e8022b785bff5f8105203b1e33099ee6265203efc70b0cb0264"},
         {"type": "piper_raw", "lang": "en", "espeak_voice": "en-us",
          "onnx": "https://raw.githubusercontent.com/mahmoudi-mohamed/speech_api-_en_US-amy/main/en_US-amy-medium.onnx",
          "onnx_sha256": "b3a6e47b57b8c7fbe6a0ce2518161a50f59a9cdd8a50835c02cb02bdd6206c18",
@@ -31,7 +33,8 @@
       "check": ["tokens.txt"],
       "sources": [
         {"type": "tarball", "url": "${MIRROR}/voices/vits-mimic3-ko_KO-kss_low.tar.bz2"},
-        {"type": "tarball", "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-mimic3-ko_KO-kss_low.tar.bz2"}
+        {"type": "tarball", "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-mimic3-ko_KO-kss_low.tar.bz2",
+         "sha256": "f015d1d15a52ed00d6fe22757c5ef4a74283c53daf829c838fa5c22616ed789c"}
       ]
     }
   },

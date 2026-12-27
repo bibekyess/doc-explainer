@@ -117,6 +117,42 @@ def fetch(url, dst, sha256=None, min_bytes=1):
     return True
 
 
+_mirror_sums = None
+
+
+def mirror_sha256(url):
+    """sha256 for a file in the mirror, from the SHA256SUMS that --make-mirror writes (None if unlisted)."""
+    global _mirror_sums
+    if not MIRROR or not url.startswith(MIRROR + "/"):
+        return None
+    if _mirror_sums is None:
+        _mirror_sums = {}
+        with tempfile.TemporaryDirectory() as td:
+            p = os.path.join(td, "SHA256SUMS")
+            if _get_one(MIRROR + "/SHA256SUMS", p):
+                for line in open(p, encoding="utf-8"):
+                    parts = line.split()
+                    if len(parts) == 2:
+                        _mirror_sums[parts[1]] = parts[0]
+    return _mirror_sums.get(url[len(MIRROR) + 1:])
+
+
+def safe_extract(tb, dest, top):
+    """Extract a voice tarball, refusing any member outside dest/<top>/ and links or devices."""
+    with tarfile.open(tb) as t:
+        members = t.getmembers()
+        for m in members:
+            name = os.path.normpath(m.name)
+            if os.path.isabs(name) or name.split(os.sep)[0] != top or ".." in name.split(os.sep):
+                raise ValueError(f"unexpected path in archive: {m.name}")
+            if not (m.isfile() or m.isdir()):
+                raise ValueError(f"link or special file in archive: {m.name}")
+        if hasattr(tarfile, "data_filter"):
+            t.extractall(dest, members=members, filter="data")
+        else:
+            t.extractall(dest, members=members)
+
+
 def _expand(url):
     if "${MIRROR}" in url:
         return url.replace("${MIRROR}", MIRROR) if MIRROR else None
@@ -263,11 +299,13 @@ def install_voice(name, lang):
                     continue
                 log(f"voice {name}: trying {url}")
                 tb = os.path.join(td, "v.tar.bz2")
-                if not fetch(url, tb, min_bytes=1_000_000):
+                sha = src.get("sha256") or mirror_sha256(url)
+                if not sha:
+                    log(f"  no sha256 for {url}; relying on the smoke test")
+                if not fetch(url, tb, sha, min_bytes=1_000_000):
                     continue
                 try:
-                    with tarfile.open(tb) as t:
-                        t.extractall(vd, filter="data") if sys.version_info >= (3, 12) else t.extractall(vd)
+                    safe_extract(tb, vd, spec["dir"])
                 except Exception as ex:
                     log("  bad archive:", ex); continue
             elif src["type"] == "piper_raw":
