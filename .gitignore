@@ -1,0 +1,9 @@
+dist/
+out/
+OUT/
+SRC/
+*.mp4
+*.srt
+.cache_audio/
+__pycache__/
+*.pyc
