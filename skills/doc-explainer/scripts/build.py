@@ -20,6 +20,12 @@ import audio
 
 LEAD, TAIL, FADE = 0.45, 0.45, 0.3   # gap between narrations = TAIL + FADE + LEAD = 1.2 s
 BEAT_GAP = 0.35   # silence between narration beats in a beat-based (walkthrough-style) scene
+PROGRESS_EVERY = 30   # seconds between render progress lines. Agent runners kill a tool that stays
+                      # silent too long (e.g. 15 min), and a long render would otherwise print nothing.
+
+
+def progress(*a):
+    print(*a, flush=True)
 
 
 def _beat_scene(s):
@@ -126,6 +132,7 @@ class Plan:
                     sc.captions = caption_times(chunk_caption(narr_text, self.lang), lead, narr)
             self.scenes.append(sc)
             self.starts.append(t)
+            progress(f"[plan] scene {i + 1}/{len(sb['scenes'])} ({s.get('template', 'idea')}): {dur:.1f}s")
             if len(x):
                 self.voice.append((t + off + lead, x))
             for e in els:
@@ -133,6 +140,7 @@ class Plan:
                     self.sfx.append((t + off + e.t0, e.sfx))
             t += dur
         self.total = t
+        progress("[plan] drawing characters")
         self._bind_characters()
 
     def _synth_beats(self, s, narr_text, lead, voice, cache):
@@ -200,7 +208,7 @@ class Plan:
         return int(math.ceil(self.total * E.FPS))
 
 
-def _encode_segment(plan, a, b, path):
+def _encode_segment(plan, a, b, path, part=1, parts=1):
     W, H = int(plan.W * plan.rs), int(plan.H * plan.rs)
     p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "bgra", "-s", f"{W}x{H}",
                           "-r", str(E.FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-threads", "2",
@@ -208,7 +216,11 @@ def _encode_segment(plan, a, b, path):
     import cairocffi as cairo
     surf = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
     stride_ok = surf.get_stride() == W * 4
+    last = time.time()
     for f in range(a, b):
+        if time.time() - last >= PROGRESS_EVERY:
+            last = time.time()
+            progress(f"[render] part {part}/{parts}: {f - a}/{b - a} frames")
         plan.frame(f / E.FPS, surf=surf)
         data = surf.get_data()
         if stride_ok:
@@ -257,18 +269,20 @@ def render_video(plan, out_mp4, workers):
     bounds = [int(n * k / workers) for k in range(workers + 1)]
     segs = [os.path.join(tmp, f"s{k}.mp4") for k in range(workers)]
     t0 = time.time()
+    progress(f"[render] {n} frames with {workers} worker(s)")
     if workers == 1:
         _encode_segment(plan, 0, n, segs[0])
     else:
         import multiprocessing as mp
         ctx = mp.get_context("fork")
-        procs = [ctx.Process(target=_encode_segment, args=(plan, bounds[k], bounds[k + 1], segs[k])) for k in range(workers)]
+        procs = [ctx.Process(target=_encode_segment, args=(plan, bounds[k], bounds[k + 1], segs[k], k + 1, workers)) for k in range(workers)]
         for pr in procs: pr.start()
         for pr in procs: pr.join()
         if any(pr.exitcode != 0 for pr in procs):
             raise SystemExit("a render worker failed")
     lst = os.path.join(tmp, "list.txt")
     open(lst, "w").write("".join(f"file '{s}'\n" for s in segs))
+    progress("[render] frames done; mixing audio and encoding the final file")
     wav = os.path.join(tmp, "mix.wav")
     import soundfile as sf
     music = plan.sb.get("music", "auto")
@@ -422,8 +436,6 @@ def main():
     print(f"theme: {theme}  ({A.THEME['desc']})")
     os.makedirs(a.out, exist_ok=True)
     rs = 0.5 if (a.draft or a.check) else 1.0
-    if a.check and sb.get("voice", {}).get("engine") not in (None, "sherpa", "none"):
-        pass
     base_dir = os.path.dirname(os.path.abspath(a.storyboard))
     plan = Plan(sb, fmt, rs, a.out, captions=not a.no_captions, base_dir=base_dir)
     name = re.sub(r"[^\w\- ]+", "", sb.get("title", "video")).strip().replace(" ", "_") or "video"

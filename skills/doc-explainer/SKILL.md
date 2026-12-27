@@ -68,7 +68,7 @@ Setup tries the sources in `scripts/sources.json` in priority order (curl first,
    python3 scripts/build.py storyboard.json --out OUT              # landscape (default)
    python3 scripts/build.py storyboard.json --out OUT --format portrait
    ```
-   It renders faster than real time on 2 cores. The outputs are `NAME.mp4`, `NAME.srt`, `NAME_thumbnail.png`, and `NAME_chapters.txt` (YouTube chapter timestamps) when the storyboard has `chapter` scenes. Portrait files get the `_vertical` suffix.
+   It renders faster than real time on 2 cores, and prints a progress line per scene and at least every 30 s while rendering frames. The outputs are `NAME.mp4`, `NAME.srt`, `NAME_thumbnail.png`, and `NAME_chapters.txt` (YouTube chapter timestamps) when the storyboard has `chapter` scenes. Portrait files get the `_vertical` suffix.
 7. **Spot-check** 2–3 frames of the final MP4 (`ffmpeg -ss T -i NAME.mp4 -frames:v 1 f.png`), especially mid-step in walkthroughs, then deliver.
 
 ## Writing rules
