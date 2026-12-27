@@ -3,7 +3,7 @@
 Everything is rendered once and cached on disk under $SKETCH_ASSETS/cache, then
 loaded as cairo ImageSurfaces by the engine.
 """
-import os, io, json, hashlib, subprocess, tempfile, math
+import os, sys, io, json, hashlib, subprocess, tempfile, math
 import numpy as np, cv2
 from PIL import Image, ImageFont
 
@@ -269,9 +269,19 @@ def icon_path(name):
     return None
 
 
+_WARNED_ICONS = set()
+
+
 def render_icon(name, size, col="ink", stroke=1.6):
-    """Tabler icon -> RGBA numpy (cached). Unknown names fall back to 'question-mark'."""
-    p = icon_path(name) or icon_path("question-mark")
+    """Tabler icon -> RGBA numpy (cached). Unknown names fall back to 'question-mark' with a warning."""
+    p = icon_path(name)
+    if p is None:
+        if name not in _WARNED_ICONS:
+            _WARNED_ICONS.add(name)
+            near = suggest_icons(name)
+            print(f"[icons] unknown icon '{name}', drawn as '?'" + (f"; did you mean: {', '.join(near)}" if near else ""),
+                  file=sys.stderr)
+        p = icon_path("question-mark")
     rgb = color(col)
     os.makedirs(os.path.join(CACHE, "icons"), exist_ok=True)
     key = _hash({"n": name, "s": int(size), "c": rgb, "w": stroke})
@@ -289,3 +299,9 @@ def render_icon(name, size, col="ink", stroke=1.6):
 def list_icons(query=""):
     names = sorted(f[:-4] for f in os.listdir(os.path.join(ICON_DIR, "outline")))
     return [n for n in names if query in n]
+
+
+def suggest_icons(name, n=6):
+    """Closest existing icon names for an unknown one."""
+    import difflib
+    return difflib.get_close_matches(name, list_icons(), n=n, cutoff=0.6)
