@@ -48,7 +48,7 @@ How to write a storyboard: [SKILL.md](skills/doc-explainer/SKILL.md) and [the st
 
 By default it uses the offline Supertonic 3 voice (English and Korean, 10 speakers), and nothing leaves your machine. Cloud voices (ElevenLabs, OpenAI, Google) are used only when the storyboard names one; they send the narration text to that provider. See [voices.md](skills/doc-explainer/references/voices.md).
 
-Korean numbers, dates, units and acronyms are spelled out in Hangul before the offline voice reads them; add your own words with `"pronounce"` in the storyboard. Tests: `python3 tests/test_ko_norm.py`.
+Korean numbers, dates, units and acronyms are spelled out in Hangul before the offline voice reads them; add your own words with `"pronounce"` in the storyboard. Tests: `python3 tests/test_ko_norm.py` and `python3 tests/test_skill_md.py`.
 
 ## Third-party assets
 
