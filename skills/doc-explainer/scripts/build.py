@@ -83,7 +83,9 @@ class Plan:
         self.captions = captions
         self.base_dir = base_dir or os.getcwd()
         src = sb.get("source")
-        self.source = os.path.normpath(os.path.join(self.base_dir, src)) if src else None
+        self.source = self.path(src) if src else None
+        if sb.get("music") not in (None, "auto", "none", False):
+            sb["music"] = self.path(sb["music"])
         cast = sb.get("cast", {})
         self.cast = cast
         self.cast_order = list(cast.keys())
@@ -98,8 +100,12 @@ class Plan:
             tpl = TP.TEMPLATES.get(s.get("template", "idea"))
             if tpl is None:
                 raise SystemExit(f"scene {i + 1}: unknown template '{s.get('template')}'. Options: {', '.join(TP.TEMPLATES)}")
-            if s.get("image") and not os.path.isabs(s["image"]):
-                s["image"] = os.path.normpath(os.path.join(self.base_dir, s["image"]))
+            for key in ("image", "audio"):
+                if s.get(key):
+                    s[key] = self.path(s[key])
+            for st in s.get("steps") or []:
+                if isinstance(st, dict) and st.get("audio"):
+                    st["audio"] = self.path(st["audio"])
             narr_text = s.get("narration", "")
             lead = LEAD + (0.5 if i == 0 else 0)
             beat_mode = _beat_scene(s)
@@ -143,16 +149,20 @@ class Plan:
         progress("[plan] drawing characters")
         self._bind_characters()
 
+    def path(self, p):
+        """Paths in a storyboard are relative to the storyboard file."""
+        return p if os.path.isabs(p) else os.path.normpath(os.path.join(self.base_dir, p))
+
     def _synth_beats(self, s, narr_text, lead, voice, cache):
         """Synthesize the scene narration + each step's narration as separate beats, concatenated
         with a silence gap. Returns (audio, total_narr, intro_window, step_windows, beat_windows)."""
         steps = s["steps"]
-        specs = ([("intro", None, narr_text, {})] if narr_text else []) + \
-                [("step", i, st["narration"], st.get("voice") or {}) for i, st in enumerate(steps)
+        specs = ([("intro", None, narr_text, {}, s.get("audio"))] if narr_text or s.get("audio") else []) + \
+                [("step", i, st["narration"], st.get("voice") or {}, st.get("audio")) for i, st in enumerate(steps)
                  if isinstance(st, dict) and st.get("narration")]
         xs, windows, t_cur = [], [], lead
-        for kind, si, text, vov in specs:
-            xb, nb = tts.synth(text, self.lang, {**voice, **s.get("voice", {}), **vov}, cache, None)
+        for kind, si, text, vov, rec in specs:   # rec: a recorded line for this beat, if any
+            xb, nb = tts.synth(text, self.lang, {**voice, **s.get("voice", {}), **vov}, cache, rec)
             windows.append((kind, si, t_cur, t_cur + nb))
             xs.append(xb)
             t_cur += nb + BEAT_GAP
@@ -415,7 +425,7 @@ def main():
         keep = {int(x) for x in a.scenes.split(",")}
         sb["scenes"] = [s for i, s in enumerate(sb["scenes"]) if i + 1 in keep]
     if a.music:
-        sb["music"] = a.music
+        sb["music"] = a.music if a.music in ("auto", "none") else os.path.abspath(a.music)   # CLI: relative to cwd
     fmt = a.format or sb.get("format", "landscape")
     import themes as TH
     hist_path = os.path.join(A.ASSETS, "theme_history.json")

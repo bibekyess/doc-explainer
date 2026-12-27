@@ -11,7 +11,7 @@ One JSON file describes the whole video. Each scene has a **template**, its **co
 | `theme` | `"auto"` | the design: one of the themes below, or `"auto"` (picks by topic keywords in the title and narration, and avoids the last 2 themes used on this machine). The pick is remembered per title, so checks and re-renders keep the same design; set a theme name to change it. `--theme` overrides it. |
 | `format` | `"landscape"` | `"landscape"` 1920×1080 (YouTube) or `"portrait"` 1080×1920 (Shorts/Reels). `--format` overrides it. |
 | `voice` | `{"engine":"auto"}` | see **Voices** below and `references/voices.md` |
-| `music` | `"auto"` | `"auto"` = generated lo-fi bed (free, no licence), `"none"`, or a path to your own audio file |
+| `music` | `"auto"` | `"auto"` = generated lo-fi bed (free, no licence), `"none"`, or a path to your own audio file (relative to the storyboard) |
 | `music_mood` | `"warm"` | `"warm"`, `"calm"` or `"bright"` |
 | `sfx` | `"pops"` | `"pops"` = a soft pop when icons appear (default), `"none"` = no sound effects, `"all"` = also pencil-scribble and tick sounds (not recommended; it competes with the voice) |
 | `source` | — | path to the `manifest.json` written by `scripts/ingest.py` (relative to the storyboard file). Needed for `walkthrough` scenes that use `page`. |
@@ -42,7 +42,7 @@ One JSON file describes the whole video. Each scene has a **template**, its **co
 | `hold` | extra seconds to stay on the scene after the narration ends |
 | `min_dur` | minimum scene length (default 3 s) |
 | `captions` | `false` hides the subtitles for this scene |
-| `audio` | path to a recorded voice line for this scene (instead of TTS) |
+| `audio` | path to a recorded voice line for this scene, relative to the storyboard (instead of TTS). In a `walkthrough` it voices the intro `narration`; each step can have its own `audio`. |
 | `camera` | `{"zoom": 1.035, "focus": [0.5, 0.42]}` sets a slow push-in. Use `{"zoom": 1.0}` for a static shot. |
 
 Characters in any template: `pose` and `mood` take one name, or a per-character dict such as `{"min": "explain", "mom": "coffee"}`.
@@ -118,6 +118,7 @@ Each step:
 | `mark` | `circle` | `circle`, `box`, `underline`, `arrow`, `spotlight` (dims everything else; good for panels), `none` |
 | `zoom` | `auto` | `auto` frames the target at about 38% of the screen (max 2.6×); a number; or `false` to show the whole screen (use for big panels and overviews) |
 | `color` | `red` | mark colour |
+| `audio` | — | a recorded line for this step (relative to the storyboard) instead of TTS; keep `narration` for the subtitle |
 
 Each step's narration is voiced separately, so the zoom and the mark land exactly when the step is spoken. A step number badge appears next to each mark; earlier marks dim when the next step starts. The contact sheet shows one frame per step: check that each mark is on its target.
 

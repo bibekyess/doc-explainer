@@ -213,6 +213,10 @@ def synth(text, lang, voice, cache_dir, audio_path=None):
     eng = voice.get("engine", "auto")
     if audio_path:
         eng = "file"
+        if not os.path.isfile(audio_path):
+            raise SystemExit(f"audio file not found: {audio_path}")
+    elif eng == "file":
+        raise SystemExit("voice engine 'file' needs an 'audio' path on every scene (or walkthrough step) that speaks")
     if eng == "auto":
         if lang in _chosen:   # one engine per video: a later failure is an error, not a silent voice change
             return synth(text, lang, {**voice, "engine": _chosen[lang]}, cache_dir)
