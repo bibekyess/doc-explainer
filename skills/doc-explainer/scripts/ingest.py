@@ -65,29 +65,47 @@ def to_pdf(path, workdir):
     return pdf
 
 
-def pptx_notes(path):
-    """Slide titles + speaker notes from a .pptx (empty if python-pptx can't read it)."""
+def pptx_slides(path):
+    """[{"n": slide number, "hidden": bool, "notes": str}] from a .pptx (empty if python-pptx can't read it)."""
     if not path.lower().endswith((".pptx", ".ppsx")):
-        return {}
+        return []
     try:
         pptx = need("pptx", "python-pptx")
         prs = pptx.Presentation(path)
     except Exception as e:
         print("could not read speaker notes:", e)
-        return {}
-    out = {}
+        return []
+    out = []
     for i, sl in enumerate(prs.slides, 1):
         notes = ""
         if sl.has_notes_slide and sl.notes_slide.notes_text_frame is not None:
             notes = sl.notes_slide.notes_text_frame.text.strip()
-        out[i] = notes
+        out.append({"n": i, "hidden": sl._element.get("show") in ("0", "false"), "notes": notes})
     return out
 
 
+def map_slides_to_pages(slides, n_pages):
+    """PDF page -> slide. LibreOffice and PowerPoint leave hidden slides out of a PDF by default, so the
+    page count says which slides the PDF holds. Returns ({page: notes}, {page: slide number})."""
+    if not slides:
+        return {}, {}
+    visible = [s for s in slides if not s["hidden"]]
+    if n_pages == len(visible):
+        seq = visible
+    elif n_pages == len(slides):
+        seq = slides
+    else:
+        print(f"warning: the PDF has {n_pages} pages but the deck has {len(slides)} slides "
+              f"({len(visible)} visible), so speaker notes are left out rather than attached to the wrong pages.")
+        return {}, {}
+    return {i: s["notes"] for i, s in enumerate(seq, 1)}, {i: s["n"] for i, s in enumerate(seq, 1)}
+
+
 # ------------------------------------------------------------------ PDF pages
-def ingest_pdf(pdf, out, pages_spec, notes, width):
+def ingest_pdf(pdf, out, pages_spec, slides, width):
     fitz = need("pymupdf", "pymupdf")
     doc = fitz.open(pdf)
+    notes, slide_no = map_slides_to_pages(slides, len(doc))
     pages = []
     for n in parse_pages(pages_spec, len(doc)):
         pg = doc[n - 1]
@@ -123,17 +141,20 @@ def ingest_pdf(pdf, out, pages_spec, notes, width):
             title = max(top, key=lambda l: l["size"])["t"]
         pages.append({"n": n, "image": img, "words": wfile, "px": [int(W * zoom), int(H * zoom)],
                       "title": title, "notes": notes.get(n, ""), "lines": lines, "images": imgs})
+        if n in slide_no and slide_no[n] != n:
+            pages[-1]["slide"] = slide_no[n]
     return pages, (doc[0].rect.width / doc[0].rect.height if len(doc) else 16 / 9)
 
 
 # ------------------------------------------------------------------ pptx without LibreOffice
-def ingest_pptx_fallback(path, out, pages_spec, notes, width):
+def ingest_pptx_fallback(path, out, pages_spec, slides, width):
     """No converter available: rebuild each slide from its pictures and text boxes (approximate, but positions are right)."""
     pptx = need("pptx", "python-pptx")
     from pptx.util import Emu
     from PIL import Image, ImageDraw, ImageFont
     import io
     prs = pptx.Presentation(path)
+    notes = {s["n"]: s["notes"] for s in slides}   # every slide is rebuilt, so pages are slide numbers
     SW, SH = prs.slide_width or Emu(12192000), prs.slide_height or Emu(6858000)
     k = width / SW
     PW, PH = int(SW * k), int(SH * k)
@@ -216,7 +237,8 @@ def outline(pages, src_name, out):
           "Boxes are [x, y, w, h] fractions of the page. Look at page-NN.png to see a page, page-NN.grid.png to read coordinates,",
           "and run `python3 scripts/find.py manifest.json PAGE \"text\"` to get the exact box of a label.", ""]
     for p in pages:
-        md.append(f"## Page {p['n']}: {p['title'] or '(no title)'}")
+        md.append(f"## Page {p['n']}: {p['title'] or '(no title)'}"
+                  + (f" (slide {p['slide']}; hidden slides are not in the PDF)" if p.get("slide") else ""))
         if p.get("approximate"):
             md.append("_rebuilt from the deck without a converter: layout is approximate_")
         if p["images"]:
@@ -245,7 +267,7 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     src = os.path.abspath(a.input)
     ext = os.path.splitext(src)[1].lower()
-    notes = pptx_notes(src)
+    slides = pptx_slides(src)
     approx = False
     if ext == ".pdf":
         pdf = src
@@ -263,9 +285,9 @@ def main():
     else:
         raise SystemExit(f"unsupported input type: {ext}")
     if approx:
-        pages, aspect = ingest_pptx_fallback(src, a.out, a.pages, notes, a.width)
+        pages, aspect = ingest_pptx_fallback(src, a.out, a.pages, slides, a.width)
     else:
-        pages, aspect = ingest_pdf(pdf, a.out, a.pages, notes, a.width)
+        pages, aspect = ingest_pdf(pdf, a.out, a.pages, slides, a.width)
     for p in pages:
         grid_image(os.path.join(a.out, p["image"]), os.path.join(a.out, p["image"].replace(".png", ".grid.png")))
     manifest = {"source": os.path.basename(src), "aspect": round(aspect, 4), "pages": pages}
